@@ -1097,10 +1097,17 @@ function daJoue(){
     var cx=0,cy=0;pts.forEach(function(p){cx+=p.x;cy+=p.y});cx/=8;cy=cy/8-2;
     // caméra
     var k=t<D.inA?0:t<D.inB?daEase((t-D.inA)/(D.inB-D.inA)):t<D.holdB?1:t<D.outB?1-daEase((t-D.holdB)/(D.outB-D.holdB)):0;
-    var z=Math.exp(Math.log(Zmax)*k),w=1600/z,h=900/z,fx=800+(cx-800)*k,fy=450+(cy-450)*k;
+    // cadrage adapté au format de l'écran : plan large = toute la scène (paysage) ou le sentier (portrait), gros plan = toute la cordée
+    var a=(svg.clientWidth||innerWidth)/(svg.clientHeight||innerHeight);
+    var W0=a>=1.2?[800,470,1600,860]:[560,548,700,750];
+    var mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;pts.forEach(function(p){mnx=Math.min(mnx,p.x);mxx=Math.max(mxx,p.x);mny=Math.min(mny,p.y);mxy=Math.max(mxy,p.y)});
+    var C1=[(mnx+mxx)/2,(mny+mxy)/2-3,Math.max(1600/Zmax*(a>=1.2?1:.5),mxx-mnx+34),Math.max(900/Zmax*(a>=1.2?1:.55),mxy-mny+44)];
+    function cad(b){return b[2]/b[3]>a?[b[2],b[2]/a]:[b[3]*a,b[3]]}
+    var s0c=cad(W0),s1c=cad(C1),w=Math.exp(Math.log(s0c[0])+(Math.log(s1c[0])-Math.log(s0c[0]))*k),h=w/a,z=s0c[0]/w;
+    var rr=Math.abs(s0c[0]-s1c[0])<1e-6?0:(w-s1c[0])/(s0c[0]-s1c[0]),fx=C1[0]+(W0[0]-C1[0])*rr,fy=C1[1]+(W0[1]-C1[1])*rr; // la cordée garde sa place à l'écran pendant le zoom
     svg.setAttribute("viewBox",(fx-w/2).toFixed(2)+" "+(fy-h/2).toFixed(2)+" "+w.toFixed(2)+" "+h.toFixed(2));
     // repère pulsant visible en plan large
-    rep.setAttribute("cx",cx.toFixed(1));rep.setAttribute("cy",cy.toFixed(1));rep.setAttribute("r",((14+6*Math.sin(now/220))/Math.max(1,z*.6)).toFixed(2));rep.setAttribute("opacity",(1-k).toFixed(2));
+    rep.setAttribute("cx",cx.toFixed(1));rep.setAttribute("cy",cy.toFixed(1));rep.setAttribute("r",((14+6*Math.sin(now/220))*w/1600*(a>=1.2?1:1.6)).toFixed(2));rep.setAttribute("opacity",(1-k).toFixed(2));
     DA.nuages.forEach(function(n,i){n.g.setAttribute("transform","translate("+((n.x+t*.012*n.v)%1700-60).toFixed(1)+" "+n.y+") scale("+n.v+")")});
     DA.puffs=DA.puffs.filter(function(pf){var a=(now-pf.t0)/700;if(a>=1){pf.e.remove();return false}pf.e.setAttribute("cx",pf.x.toFixed(2));pf.e.setAttribute("cy",(pf.y-a*1.2).toFixed(2));pf.e.setAttribute("r",(.3+a*1.1).toFixed(2));pf.e.setAttribute("opacity",(.8*(1-a)).toFixed(2));return true});
     if(t>D.inB-300&&t<D.holdB+400)mid.classList.add("on");else if(t>=D.holdB+400)mid.classList.remove("on");
