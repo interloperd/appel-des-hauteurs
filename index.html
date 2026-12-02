@@ -606,7 +606,7 @@ h2{font-weight:900;font-size:clamp(40px,5.8vw,92px);line-height:.97;letter-spaci
 <section class="ch sky" id="c-equip" data-nom="Ce que ton don achète" data-c="var(--blue)">
   <span class="tag reveal" style="--c:var(--blue)">La liste de Bilel</span>
   <h2 class="reveal d1" style="max-width:20ch;font-size:clamp(34px,4.4vw,68px)">Ton don, <span class="b">en vrai matériel</span>.</h2>
-  <p class="lead reveal d2" style="max-width:52ch">Tout ce qu'il faut pour monter là-haut, du bonnet au sac de couchage 4 saisons. Choisis un palier, regarde ce qu'il équipe.</p>
+  <p class="lead reveal d2" style="max-width:52ch">Tout ce qu'il faut à chaque jeune pour monter là-haut, du bonnet au sac de couchage 4 saisons : <b>2&nbsp;057&nbsp;€</b> par personne, soit <b>16&nbsp;456&nbsp;€</b> pour les huit. Choisis un palier, regarde ce qu'il équipe.</p>
   <div class="paliersEq reveal d3" id="paliersEq"></div>
   <div class="card eqDetail reveal d3" id="eqDetail"></div>
 </section>
@@ -965,14 +965,14 @@ var EQ_PALIERS=[
  {n:"50 à 60 €",min:50,max:60,t:"Couches chaudes et sécurité"},
  {n:"72 à 120 €",min:72,max:120,t:"Le gros de la tenue de marche"},
  {n:"150 à 220 €",min:150,max:220,t:"Ce qui protège au sommet"},
- {n:fmt(EQ_TOTAL)+" €",min:0,max:1e9,t:"Un équipement complet",tout:true}];
+ {n:fmt(EQ_TOTAL)+" €",min:0,max:1e9,t:"L'équipement complet d'un jeune",tout:true}];
 function eqLigne(e,i){return '<div class="eqItem" style="animation-delay:'+(i*.04)+'s"><span>'+esc(e[0])+(e[1]!=="1"?'<small>'+esc(e[1])+'</small>':'')+'</span><b>'+fmt(e[2])+' €</b></div>'}
 function eqAff(k){
   var P=EQ_PALIERS[k],L=EQUIP.filter(function(e){return P.tout||(e[2]>=P.min&&e[2]<=P.max)});
   $$("#paliersEq button").forEach(function(b,i){b.classList.toggle("on",i===k)});
-  $("#eqDetail").innerHTML='<h3>'+(P.tout?"":"Palier "+(k+1)+" · ")+esc(P.t)+'</h3><p class="sous">'+(P.tout?L.length+" articles, de la tête aux pieds : "+fmt(EQ_TOTAL)+" €.":L.length+" article"+(L.length>1?"s":"")+" à "+esc(P.n)+", chacun finançable par un seul don.")+'</p><div class="eqGrille">'+L.map(eqLigne).join("")+'</div>';
+  $("#eqDetail").innerHTML='<h3>'+(P.tout?"":"Palier "+(k+1)+" · ")+esc(P.t)+'</h3><p class="sous">'+(P.tout?L.length+" articles, de la tête aux pieds : "+fmt(EQ_TOTAL)+" € par jeune. Pour équiper les huit : "+fmt(EQ_TOTAL*8)+" €.":L.length+" article"+(L.length>1?"s":"")+" à "+esc(P.n)+", chacun finançable par un seul don.")+'</p><div class="eqGrille">'+L.map(eqLigne).join("")+'</div>';
 }
-$("#paliersEq").innerHTML=EQ_PALIERS.map(function(p,i){return '<button class="'+(p.tout?"tout":"")+'">'+(p.tout?"Tout : ":"")+esc(p.n)+'</button>'}).join("");
+$("#paliersEq").innerHTML=EQ_PALIERS.map(function(p,i){return '<button class="'+(p.tout?"tout":"")+'">'+(p.tout?"Un jeune équipé : ":"")+esc(p.n)+'</button>'}).join("");
 $$("#paliersEq button").forEach(function(b,i){b.onclick=function(){eqAff(i)}});eqAff(0);
 /* ce qu'un montant permet d'acheter : l'article le plus cher qui tient dans le don */
 function achatPour(v){v=+v||0;var best=null;EQUIP.forEach(function(e){if(e[2]<=v&&(!best||e[2]>best[2]))best=e});
