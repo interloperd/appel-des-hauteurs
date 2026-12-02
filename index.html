@@ -686,9 +686,6 @@ h2{font-weight:900;font-size:clamp(40px,5.8vw,92px);line-height:.97;letter-spaci
   <div class="row"><button class="btn w" id="sResetJeu">Vider le classement</button><button class="btn w" id="sReset">Vider la cordée</button><button class="btn w" data-close>Fermer</button></div>
   <small id="sEnv"></small><small>Ouvre ce panneau en touchant 5 fois le logo. Les inscriptions restent sur cet appareil : exporte le CSV en fin de stand.</small>
 </div></div>
-<form name="cordee" data-netlify="true" netlify-honeypot="bot-field" hidden>
-  <input type="hidden" name="form-name" value="cordee"><input name="subject"><input name="prenom"><input name="email"><input name="message"><input name="numero"><input name="amene_par"><input name="metres"><input name="bot-field">
-</form>
 <div id="donAnim" aria-live="polite">
   <svg id="daSvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
@@ -788,7 +785,7 @@ $$(".q button").forEach(function(b){b.onclick=function(){var q=b.parentNode,o=q.
 
 /* ---------- collecte en direct ----------
    Même source que le site le-reseau-social.fr : /api/collecte.php → {montant, objectif, nombre}.
-   Sur Netlify, le fichier _redirects relaie /api/collecte vers cette adresse. */
+   Sur GitHub Pages, une tâche GitHub Actions recopie ce chiffre dans collecte.json toutes les 5 minutes. */
 var SOURCES=["https://le-reseau-social.fr/api/collecte.php","collecte.json"];
 var paliersVus=null;
 var coll={raised:null,objectif:null,contrib:null,at:0,live:false,src:null};
@@ -933,19 +930,23 @@ $("#form").onsubmit=function(ev){
       message:MESSAGE,numero:"#"+n,amene_par:parrain?parrain.prenom+" #"+parrain.n:"",metres:String(Math.round(mes.jeu+mes.quiz))});
     sauveFile();envoyer();}
 };
-/* ---------- envoi des contacts par e-mail via Netlify Forms ----------
-   Netlify reçoit le formulaire « cordee » et l'envoie par e-mail à l'adresse réglée dans Netlify.
+/* ---------- envoi des contacts par e-mail via FormSubmit ----------
+   FormSubmit transmet chaque inscription à l'adresse de l'asso. Au tout premier envoi, FormSubmit écrit à cette adresse
+   pour faire confirmer le formulaire : tant que ce n'est pas fait, les inscriptions restent en attente et repartent ensuite.
    Sans réseau, les envois attendent dans la tablette et repartent dès que la connexion revient. */
 var MESSAGE="Je trouve votre projet vraiment cool et j'aimerais avoir des nouvelles lorsque vous aurez réussi votre ascension !";
 var envoiFile=[];try{envoiFile=JSON.parse(localStorage.getItem(LS+"-envois"))||[]}catch(e){}
 function sauveFile(){try{localStorage.setItem(LS+"-envois",JSON.stringify(envoiFile))}catch(e){}}
 var envoiEnCours=false;
+var DEST="lereseausocial.pantin@gmail.com";
 function envoyer(){
   if(envoiEnCours||!envoiFile.length||location.protocol==="file:")return;envoiEnCours=true;
-  var d=envoiFile[0],body=Object.keys(d).map(function(k){return encodeURIComponent(k)+"="+encodeURIComponent(d[k])}).join("&");
-  fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body}).then(function(r){
-    envoiEnCours=false;if(!r.ok)throw 0;envoiFile.shift();sauveFile();envoyer();
-  }).catch(function(){envoiEnCours=false;setTimeout(envoyer,30000)});
+  var d=envoiFile[0],corps={_subject:d.subject,_template:"table",_captcha:"false",_replyto:d.email,
+    "Prénom":d.prenom,"E-mail":d.email,"Message":d.message,"Numéro dans la cordée":d.numero,"Amené par":d.amene_par||"personne","Mètres gagnés au jeu":d.metres};
+  fetch("https://formsubmit.co/ajax/"+DEST,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(corps)})
+  .then(function(r){return r.json()}).then(function(x){
+    envoiEnCours=false;if(String(x.success)!=="true")throw 0;envoiFile.shift();sauveFile();envoyer();
+  }).catch(function(){envoiEnCours=false;setTimeout(envoyer,60000)});
 }
 envoyer();window.addEventListener("online",envoyer);
 $("#tAutre").onclick=function(){$("#form").reset();$("#form").style.display="flex";$("#ticket").style.display="none"};
