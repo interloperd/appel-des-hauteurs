@@ -485,6 +485,7 @@ h2{font-weight:900;font-size:clamp(40px,5.8vw,92px);line-height:.97;letter-spaci
       <div class="big reveal d2" id="bigRaised" style="font-size:clamp(70px,10vw,150px)"><span class="odo" id="odoRaised" data-to="0"></span><small> €</small></div>
       <p class="lead reveal d2" id="collSous" style="margin-top:6px"></p>
       <div class="reveal d3" id="paliers"></div>
+      <button class="btn ye reveal d3" id="testDon" style="margin-top:18px;font-size:16px;padding:12px 20px">Tester l'animation · don de +0 €</button>
       <div class="livebar reveal d3" id="liveBar"><i></i><span id="liveBarTxt">Connexion à HelloAsso…</span></div>
     </div>
     <div class="reveal d2">
@@ -788,7 +789,7 @@ $$(".q button").forEach(function(b){b.onclick=function(){var q=b.parentNode,o=q.
 /* ---------- collecte en direct ----------
    Même source que le site le-reseau-social.fr : /api/collecte.php → {montant, objectif, nombre}.
    Sur Netlify, le fichier _redirects relaie /api/collecte vers cette adresse. */
-var SOURCES=["api/collecte","/api/collecte.php","https://le-reseau-social.fr/api/collecte.php"];
+var SOURCES=["https://le-reseau-social.fr/api/collecte.php","collecte.json"];
 var paliersVus=null;
 var coll={raised:null,objectif:null,contrib:null,at:0,live:false,src:null};
 function afficheCollecte(){
@@ -808,7 +809,7 @@ function afficheCollecte(){
   $("#jLeg").textContent="On grimpe palier par palier : à chaque palier atteint, le suivant se débloque.";
   var lb=$("#liveBar");lb.classList.toggle("off",!coll.live);
   if(coll.live){var s=Math.round((Date.now()-coll.at)/1000);$("#liveBarTxt").textContent="En direct, même chiffre que le site · mis à jour il y a "+(s<60?s+" s":Math.round(s/60)+" min")}
-  else $("#liveBarTxt").textContent="Hors ligne : dernier montant connu, le direct marche sur la version Netlify";
+  else $("#liveBarTxt").textContent="Hors ligne : dernier montant connu";
 }
 function essai(url){
   var ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){ctl&&ctl.abort()},7000);
@@ -1107,6 +1108,7 @@ function daJoue(){
   })(T0);
 }
 
+$("#testDon").onclick=function(){donAnim(0,coll.raised!=null?coll.raised:S.raised)};
 $("#sTest").onclick=function(){$("#staff").classList.remove("on");donAnim(0,coll.raised!=null?coll.raised:S.raised)};
 if(/[?&]test-don/.test(location.search))setTimeout(function(){donAnim(0,coll.raised!=null?coll.raised:S.raised)},800);
 /* ---------- confettis aux couleurs de l'asso ---------- */

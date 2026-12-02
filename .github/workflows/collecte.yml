@@ -1,0 +1,39 @@
+name: Montant de la collecte
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/collecte.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collecte
+  cancel-in-progress: false
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lire le montant sur le site de l'asso
+        run: |
+          set -e
+          curl -fsS -m 20 -A "Mozilla/5.0 stand-kili" "https://le-reseau-social.fr/api/collecte.php?t=$(date +%s)" -o brut.json
+          jq -e '(.montant // .raised) | type == "number"' brut.json > /dev/null
+          jq -c --arg maj "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{montant: (.montant // .raised), objectif: .objectif, nombre: (.nombre // .contributions), maj: $maj}' brut.json > nouveau.json
+          rm brut.json
+          if [ -f collecte.json ] && [ "$(jq -c 'del(.maj)' collecte.json)" = "$(jq -c 'del(.maj)' nouveau.json)" ]; then
+            echo "Montant inchangé"; rm nouveau.json; exit 0
+          fi
+          mv nouveau.json collecte.json
+          cat collecte.json
+          git config user.name "collecte-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add collecte.json
+          git commit -m "Collecte : $(jq -r .montant collecte.json) €"
+          git push
